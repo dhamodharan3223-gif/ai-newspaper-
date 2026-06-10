@@ -1,0 +1,875 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #1a1a2e; --coral: #e94560; --bg: #f8f9fa; --surface: #ffffff;
+    --border: #dee2e6; --text: #2d3748; --muted: #78767d;
+    --primary: #c6c4df; --on-primary: #2f2e43;
+  }
+  body { font-family: 'Inter', var(--font-sans), sans-serif; background: var(--bg); color: var(--text); }
+  .app { display: flex; flex-direction: column; min-height: 600px; }
+
+  /* Nav */
+  .topnav { background: var(--navy); display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; }
+  .brand { font-family: 'Playfair Display', var(--font-serif), serif; color: #c6c4df; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 20px; }
+  .nav-link { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: rgba(198,196,223,0.6); cursor: pointer; text-transform: uppercase; border-bottom: 2px solid transparent; padding-bottom: 2px; transition: color 0.2s; }
+  .nav-link.active { color: #ffb2b7; border-color: #ffb2b7; }
+  .nav-link:hover { color: #c6c4df; }
+  .nav-btn { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; background: #c6c4df; color: #2f2e43; border: none; padding: 6px 16px; cursor: pointer; }
+
+  /* Layout */
+  .layout { display: flex; flex: 1; }
+  .sidebar { width: 200px; background: #111415; border-right: 1px solid #2a2c2d; padding: 16px 12px; flex-shrink: 0; }
+  .sidebar-section { margin-bottom: 24px; }
+  .sidebar-title { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #c6c4df; margin-bottom: 12px; text-transform: uppercase; }
+  .sidebar-user { color: #e1e3e4; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .sidebar-sub { color: #929097; font-size: 11px; }
+  .sidebar-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; cursor: pointer; margin-bottom: 2px; color: #929097; font-size: 12px; transition: all 0.15s; }
+  .sidebar-item:hover { background: #1d2021; color: #e1e3e4; }
+  .sidebar-item.active { background: #c6c4df; color: #2f2e43; font-weight: 500; }
+  .sidebar-item i { font-size: 16px; }
+  .gen-btn { width: 100%; background: #ffb2b7; color: #67001c; border: none; padding: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border-radius: 6px; margin-top: 12px; transition: opacity 0.2s; }
+  .gen-btn:hover { opacity: 0.85; }
+
+  /* Main */
+  .main { flex: 1; overflow: hidden; }
+  .page { display: none; height: 100%; overflow-y: auto; }
+  .page.active { display: block; }
+
+  /* === LANDING === */
+  .landing-hero { background: var(--navy); padding: 48px 40px 40px; text-align: center; border-bottom: 1px solid #2a2c2d; }
+  .edition-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; background: #9e0030; color: #ffa7ae; padding: 4px 10px; margin-bottom: 16px; }
+  .hero-h1 { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: #c6c4df; line-height: 1.15; margin-bottom: 12px; }
+  .hero-h1 em { font-style: italic; font-weight: 400; color: #ffb2b7; }
+  .hero-sub { color: #929097; font-size: 14px; line-height: 1.7; max-width: 460px; margin: 0 auto 24px; }
+  .hero-form { display: flex; gap: 8px; max-width: 360px; margin: 0 auto; }
+  .hero-form input { flex: 1; background: #0c0f10; border: none; border-bottom: 2px solid #c6c4df; color: #e1e3e4; padding: 8px 12px; font-size: 13px; outline: none; }
+  .hero-form input::placeholder { color: #929097; }
+  .hero-form button { background: #e94560; color: white; border: none; padding: 8px 16px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+  .trusted { padding: 16px 40px; background: #0c0f10; display: flex; justify-content: center; gap: 32px; opacity: 0.5; border-bottom: 1px solid #2a2c2d; }
+  .trust-item { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #e1e3e4; text-transform: uppercase; }
+  .features { padding: 40px; background: var(--bg); }
+  .features-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+  .features-sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feat-card { background: white; border: 1px solid var(--border); padding: 20px; cursor: pointer; transition: border-color 0.2s; }
+  .feat-card:hover { border-color: #e94560; }
+  .feat-num { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: #e94560; margin-bottom: 8px; text-transform: uppercase; }
+  .feat-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+  .feat-body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .news-preview { padding: 40px; background: white; border-top: 1px solid var(--border); }
+  .preview-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #e94560; margin-bottom: 8px; }
+  .preview-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; margin-top: 20px; }
+  .preview-lead h3 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--navy); margin: 8px 0; line-height: 1.3; cursor: pointer; }
+  .preview-lead h3:hover { text-decoration: underline; }
+  .preview-lead p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .preview-mid h4 { font-family: 'Playfair Display', serif; font-size: 14px; color: var(--navy); margin: 6px 0; cursor: pointer; }
+  .preview-mid h4:hover { text-decoration: underline; }
+  .preview-mid p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .preview-mid hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+  .topic-box { background: #f3f4f5; border: 1px solid var(--border); padding: 16px; }
+  .topic-box h4 { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .topic-item { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 6px; color: var(--text); }
+  .topic-item i { color: #e94560; font-size: 14px; }
+  .topic-edit-btn { width: 100%; margin-top: 12px; border: 2px solid var(--navy); background: none; color: var(--navy); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px; cursor: pointer; }
+  .cta-section { padding: 56px 40px; text-align: center; background: var(--navy); }
+  .cta-section h2 { font-family: 'Playfair Display', serif; font-size: 28px; color: #c6c4df; margin-bottom: 20px; }
+  .cta-btns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .cta-primary { background: #c6c4df; color: #2f2e43; border: none; padding: 12px 28px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+  .cta-secondary { background: none; color: #c6c4df; border: 2px solid #c6c4df; padding: 12px 28px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+  .cta-note { color: #929097; font-size: 12px; margin-top: 12px; }
+  .ai-badge { display: inline-block; background: #e94560; color: white; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; padding: 2px 6px; margin-right: 6px; vertical-align: 2px; }
+  .read-time { font-size: 11px; color: var(--muted); }
+
+  /* === PREFERENCES === */
+  .pref-header { padding: 32px 40px 24px; background: white; border-bottom: 1px solid var(--border); }
+  .pref-tag { display: flex; align-items: center; gap: 6px; color: #e94560; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  .pref-tag i { font-size: 16px; }
+  .pref-h1 { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--navy); margin-bottom: 8px; }
+  .pref-sub { color: var(--muted); font-size: 13px; max-width: 480px; line-height: 1.6; }
+  .progress-bar-wrap { margin: 20px 40px 0; }
+  .progress-label { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .progress-step { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--navy); text-transform: uppercase; }
+  .progress-pct { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .progress-track { height: 3px; background: #e1e3e4; position: relative; }
+  .progress-fill { height: 100%; background: var(--navy); transition: width 0.5s ease; }
+  .pref-body { padding: 32px 40px; }
+  .pref-step { display: none; }
+  .pref-step.active { display: block; }
+  .topic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .topic-card { position: relative; border: 1px solid var(--border); padding: 18px; cursor: pointer; transition: border-color 0.2s; background: white; }
+  .topic-card.selected { border-color: var(--navy); background: #f8f9fa; }
+  .topic-card i.big-icon { font-size: 28px; color: #e94560; display: block; margin-bottom: 8px; }
+  .topic-name { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+  .topic-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .check-badge { position: absolute; top: 10px; right: 10px; color: var(--navy); font-size: 18px; opacity: 0; transition: opacity 0.2s; }
+  .topic-card.selected .check-badge { opacity: 1; }
+  .geo-options { background: white; border: 1px solid var(--border); padding: 24px; }
+  .geo-item { display: flex; align-items: center; justify-content: space-between; padding: 14px; border: 1px solid var(--border); margin-bottom: 10px; cursor: pointer; transition: border-color 0.2s; }
+  .geo-item:hover { border-color: var(--navy); }
+  .geo-left { display: flex; align-items: center; gap: 12px; }
+  .geo-left i { font-size: 20px; color: var(--navy); }
+  .geo-title { font-size: 13px; font-weight: 500; color: var(--navy); }
+  .geo-sub { font-size: 11px; color: var(--muted); }
+  .geo-item input[type=checkbox] { accent-color: var(--navy); width: 18px; height: 18px; }
+  .map-placeholder { height: 120px; background: linear-gradient(135deg, #e1e3e4 0%, #c8c5cd 100%); display: flex; align-items: center; justify-content: center; margin-top: 16px; border: 1px solid var(--border); }
+  .map-badge { background: white; border: 1px solid var(--navy); padding: 6px 12px; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+  .pulse { width: 8px; height: 8px; background: #e94560; border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .delivery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .lang-box, .freq-box { background: white; border: 1px solid var(--border); padding: 20px; }
+  .box-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .lang-toggle { display: flex; background: #f3f4f5; padding: 3px; border-radius: 4px; }
+  .lang-btn { flex: 1; padding: 8px; text-align: center; font-size: 12px; font-weight: 500; cursor: pointer; border-radius: 3px; transition: all 0.2s; color: var(--muted); border: none; background: none; }
+  .lang-btn.active { background: var(--navy); color: white; }
+  .freq-select { width: 100%; background: transparent; border: none; border-bottom: 2px solid #c8c5cd; font-size: 14px; font-family: 'Playfair Display', serif; padding: 8px 0; color: var(--navy); outline: none; cursor: pointer; }
+  .email-banner { background: var(--navy); color: #c6c4df; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .email-banner-left { display: flex; align-items: center; gap: 14px; }
+  .email-banner-left i { font-size: 32px; color: #ffb2b7; }
+  .email-title { font-size: 14px; font-weight: 500; }
+  .email-sub { font-size: 11px; color: #929097; }
+  .toggle { width: 48px; height: 24px; background: #e94560; border-radius: 12px; position: relative; cursor: pointer; }
+  .toggle-thumb { width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; top: 2px; right: 2px; transition: right 0.2s; }
+  .pref-nav { display: flex; justify-content: space-between; padding: 20px 40px; border-top: 1px solid var(--border); background: white; }
+  .btn-prev { padding: 10px 24px; border: 1px solid var(--border); background: none; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; color: var(--muted); }
+  .btn-next { padding: 10px 24px; background: var(--navy); color: #c6c4df; border: none; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-save { padding: 10px 24px; background: #e94560; color: white; border: none; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; display: none; }
+
+  /* === DASHBOARD === */
+  .dash-header { padding: 24px 40px 16px; background: white; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-end; }
+  .dash-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #e94560; margin-bottom: 4px; }
+  .dash-h1 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--navy); }
+  .stat-pills { display: flex; gap: 12px; }
+  .stat-pill { background: #f3f4f5; border: 1px solid var(--border); padding: 12px 16px; text-align: center; }
+  .stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: block; }
+  .stat-val { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--navy); }
+  .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; padding: 24px 40px; }
+  .news-card { background: white; border: 1px solid var(--border); display: flex; overflow: hidden; }
+  .news-img { width: 200px; flex-shrink: 0; background: linear-gradient(135deg, #1a1a2e 0%, #2f2e43 100%); display: flex; align-items: center; justify-content: center; }
+  .news-img-inner { text-align: center; padding: 16px; }
+  .news-img-inner i { font-size: 48px; color: #c6c4df; }
+  .news-img-inner p { font-size: 10px; color: #929097; margin-top: 8px; font-weight: 500; letter-spacing: 0.05em; }
+  .news-content { padding: 20px; flex: 1; }
+  .news-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .news-badge { background: #e94560; color: white; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; padding: 2px 6px; text-transform: uppercase; }
+  .news-date { font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  .news-h2 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--navy); line-height: 1.25; margin-bottom: 10px; }
+  .news-excerpt { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
+  .news-actions { display: flex; gap: 10px; }
+  .btn-read { flex: 1; background: var(--navy); color: #c6c4df; border: none; padding: 9px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .btn-pdf { flex: 1; background: none; border: 1px solid var(--navy); color: var(--navy); padding: 9px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .archive-panel { background: white; border: 1px solid var(--border); }
+  .archive-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .archive-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; color: var(--navy); }
+  .view-all { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: #e94560; text-transform: uppercase; cursor: pointer; }
+  .archive-item { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; cursor: pointer; transition: background 0.15s; }
+  .archive-item:hover { background: #f3f4f5; }
+  .archive-item:last-child { border-bottom: none; }
+  .archive-thumb { width: 56px; height: 68px; background: linear-gradient(135deg, #e1e3e4, #c8c5cd); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .archive-thumb i { font-size: 20px; color: var(--navy); }
+  .archive-date { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .archive-headline { font-size: 12px; font-weight: 500; color: var(--navy); line-height: 1.4; }
+  .bento-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0 40px 24px; }
+  .bento-card { background: white; border: 1px solid var(--border); padding: 20px; }
+  .bento-card.accent { background: var(--navy); }
+  .bento-icon { font-size: 32px; color: #e94560; display: block; margin-bottom: 10px; }
+  .bento-card.accent .bento-icon { color: #ffb2b7; }
+  .bento-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .bento-card.accent .bento-title { color: #c6c4df; }
+  .bento-body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .bento-card.accent .bento-body { color: #929097; }
+  .synth-btn { margin-top: 12px; background: #e94560; color: white; border: none; padding: 7px 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+  .manage-link { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #e94560; cursor: pointer; }
+
+  /* === NEWSPAPER PAGE === */
+  .newspaper-wrap { background: white; margin: 24px 40px; border: 1px solid var(--border); padding: 40px; }
+  .masthead-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 6px; }
+  .mast-meta { font-size: 10px; color: var(--muted); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  .masthead-brand { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 700; color: var(--navy); text-align: center; line-height: 1; padding: 16px 0; border-top: 4px solid var(--navy); border-bottom: 4px solid var(--navy); }
+  .masthead-motto { display: flex; justify-content: space-between; padding: 6px 0; font-size: 10px; color: var(--muted); font-style: italic; border-bottom: 2px solid var(--navy); margin-bottom: 24px; }
+  .np-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; }
+  .np-section { font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: white; background: #e94560; padding: 3px 8px; display: inline-block; margin-bottom: 10px; }
+  .np-lead-h { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--navy); line-height: 1.15; margin-bottom: 10px; }
+  .np-byline { display: flex; gap: 10px; align-items: center; font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 6px 0; margin-bottom: 14px; }
+  .np-lead-img { width: 100%; height: 180px; background: linear-gradient(135deg, #1a1a2e 0%, #2f2e43 100%); margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
+  .np-lead-img i { font-size: 64px; color: #c6c4df; }
+  .np-img-cap { font-size: 10px; color: var(--muted); font-style: italic; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+  .dropcap-p { font-size: 13px; line-height: 1.8; color: var(--text); column-count: 2; column-gap: 20px; text-align: justify; }
+  .dropcap-p::first-letter { font-family: 'Playfair Display', serif; font-size: 56px; line-height: 1; float: left; padding-right: 6px; font-weight: 800; color: var(--navy); }
+  .ai-insight { margin-top: 16px; background: #ffdadb; border: 1px solid #ffb2b7; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; }
+  .ai-insight i { font-size: 24px; color: #e94560; flex-shrink: 0; }
+  .ai-insight-label { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #e94560; margin-bottom: 4px; }
+  .ai-insight-text { font-size: 12px; color: #67001c; font-style: italic; line-height: 1.6; font-family: 'Playfair Display', serif; }
+  .np-sidebar article { border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 18px; }
+  .np-sidebar article:last-of-type { border-bottom: none; }
+  .np-sec-label { font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #e94560; margin-bottom: 6px; }
+  .np-sec-h { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; color: var(--navy); line-height: 1.3; margin-bottom: 6px; cursor: pointer; }
+  .np-sec-h:hover { text-decoration: underline; }
+  .np-sec-img { width: 100%; height: 100px; background: linear-gradient(135deg, #e1e3e4, #c8c5cd); margin-bottom: 8px; display: flex; align-items: center; justify-content: center; }
+  .np-sec-img i { font-size: 32px; color: var(--muted); }
+  .np-sec-body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .curate-box { background: #f3f4f5; border: 1px solid var(--border); padding: 16px; margin-top: 16px; }
+  .curate-title { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--navy); margin-bottom: 6px; }
+  .curate-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .slider-row { margin-bottom: 12px; }
+  .slider-labels { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .slider-row input[type=range] { width: 100%; }
+  .np-page-nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; border-top: 2px solid var(--navy); margin: 0 40px; }
+  .page-nav-btn { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); cursor: pointer; background: none; border: none; }
+  .page-nav-btn:hover { color: var(--navy); }
+  .page-indicator { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .page-actions { display: flex; gap: 8px; }
+  .page-action-btn { border: 1px solid var(--border); background: none; padding: 6px 8px; cursor: pointer; color: var(--muted); font-size: 16px; }
+
+  /* === LIBRARY === */
+  .lib-header { padding: 32px 40px 24px; background: white; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-end; }
+  .lib-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #e94560; margin-bottom: 4px; }
+  .lib-h1 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--navy); }
+  .lib-controls { display: flex; gap: 12px; align-items: flex-end; }
+  .search-wrap { position: relative; }
+  .search-wrap i { position: absolute; left: 0; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--muted); }
+  .lib-search { background: transparent; border: none; border-bottom: 2px solid var(--navy); padding: 6px 0 6px 22px; width: 180px; font-size: 13px; color: var(--navy); outline: none; }
+  .lib-search::placeholder { color: var(--muted); }
+  .lib-select { background: transparent; border: none; border-bottom: 2px solid var(--border); padding: 6px 4px; font-size: 12px; color: var(--text); outline: none; cursor: pointer; }
+  .lib-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 28px 40px; }
+  .lib-card { background: white; border: 1px solid var(--border); transition: border-color 0.2s, box-shadow 0.2s; overflow: hidden; }
+  .lib-card:hover { border-color: #e94560; }
+  .lib-cover { aspect-ratio: 3/4; background: linear-gradient(135deg, #1a1a2e 0%, #2f2e43 100%); display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; cursor: pointer; }
+  .lib-cover i { font-size: 56px; color: #c6c4df; }
+  .lib-cover-overlay { position: absolute; inset: 0; background: rgba(26,26,46,0.7); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+  .lib-card:hover .lib-cover-overlay { opacity: 1; }
+  .lib-overlay-btn { background: rgba(255,255,255,0.9); border: 1px solid var(--navy); padding: 6px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+  .lib-info { padding: 16px; }
+  .lib-date { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .lib-title { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 10px; line-height: 1.3; }
+  .lib-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+  .lib-tag { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 6px; border: 1px solid; }
+  .lib-tag.primary { border-color: #e94560; color: #e94560; }
+  .lib-tag.secondary { border-color: var(--muted); color: var(--muted); }
+  .lib-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .lib-read-btn { background: none; border: 1px solid var(--navy); color: var(--navy); padding: 7px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+  .lib-pdf-btn { background: var(--navy); color: #c6c4df; border: none; padding: 7px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .lib-pagination { padding: 20px 40px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .lib-page-nav { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); cursor: pointer; background: none; border: none; }
+  .lib-page-nav:hover { color: var(--navy); }
+  .page-nums { display: flex; gap: 4px; }
+  .page-num { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; cursor: pointer; border: none; background: none; color: var(--muted); }
+  .page-num.active { background: var(--navy); color: #c6c4df; }
+
+  /* Footer */
+  .footer { background: #111415; border-top: 1px solid #2a2c2d; padding: 32px 40px; text-align: center; }
+  .footer-brand { font-family: 'Playfair Display', serif; font-size: 24px; color: #c6c4df; margin-bottom: 14px; }
+  .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 14px; }
+  .footer-link { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #929097; cursor: pointer; }
+  .footer-link:hover { color: #e94560; }
+  .footer-quote { font-size: 12px; color: #929097; font-style: italic; max-width: 360px; margin: 0 auto 14px; }
+  .footer-copy { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #47464c; }
+</style>
+
+<h2 class="sr-only">The AI Gazette — AI-powered personalized newspaper application</h2>
+<div class="app">
+  <nav class="topnav">
+    <div class="brand">The AI Gazette</div>
+    <div class="nav-links">
+      <span class="nav-link active" data-page="dashboard">Dashboard</span>
+      <span class="nav-link" data-page="library">Library</span>
+      <span class="nav-link" data-page="preferences">Preferences</span>
+    </div>
+    <button class="nav-btn">Sign In</button>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-user">Welcome back</div>
+        <div class="sidebar-sub">Your daily digest is ready</div>
+      </div>
+      <nav>
+        <div class="sidebar-item active" data-page="dashboard"><i class="ti ti-news" aria-hidden="true"></i> Latest Edition</div>
+        <div class="sidebar-item" data-page="library"><i class="ti ti-books" aria-hidden="true"></i> Archive</div>
+        <div class="sidebar-item" data-page="preferences"><i class="ti ti-settings" aria-hidden="true"></i> Preferences</div>
+        <div class="sidebar-item"><i class="ti ti-user" aria-hidden="true"></i> Account</div>
+      </nav>
+      <button class="gen-btn"><i class="ti ti-bolt" aria-hidden="true"></i> Generate Edition</button>
+    </aside>
+
+    <div class="main">
+
+      <!-- LANDING / DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="landing-hero">
+          <span class="edition-badge">Established 2024 · Volume I</span>
+          <h1 class="hero-h1">Your Personal AI Newspaper,<br><em>Generated Daily.</em></h1>
+          <p class="hero-sub">Experience journalism tailored to your intellect. We curate, write, and format a professional broadsheet based on your specific interests.</p>
+          <div class="hero-form">
+            <input type="email" placeholder="Enter your email address" />
+            <button>Get Your Edition</button>
+          </div>
+        </div>
+        <div class="trusted">
+          <span class="trust-item">Financial Hub</span>
+          <span class="trust-item" style="font-family:'Playfair Display',serif;font-style:italic;">The Daily Journal</span>
+          <span class="trust-item">Tech Core</span>
+          <span class="trust-item">Global Insight</span>
+          <span class="trust-item">Metro News</span>
+        </div>
+
+        <div class="features">
+          <h2 class="features-title">Precision Engineering for the Informed Mind</h2>
+          <p class="features-sub">Our AI doesn't just scrape news — it interprets context, verifies sources, and composes with the gravitas of a veteran editor.</p>
+          <div class="feat-grid">
+            <div class="feat-card">
+              <div class="feat-num">01. AI-Curated</div>
+              <div class="feat-title">Hyper-Personalized Content</div>
+              <p class="feat-body">Define your beats. Our LLMs filter out noise to deliver only what moves your needle.</p>
+            </div>
+            <div class="feat-card">
+              <div class="feat-num">02. Editorial Style</div>
+              <div class="feat-title">Professional Journalism</div>
+              <p class="feat-body">No hallucinations. No fluff. Every article sounds like it was written by a Pulitzer prize winner.</p>
+            </div>
+            <div class="feat-card">
+              <div class="feat-num">03. Document-First</div>
+              <div class="feat-title">Print-Ready A4 PDF</div>
+              <p class="feat-body">Receive a beautifully typeset A4 PDF every morning, perfect for your e-ink reader or printing.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="news-preview">
+          <div class="preview-label">Latest Edition Snippet</div>
+          <h2 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--navy);margin-bottom:4px;">Example Daily Insights</h2>
+          <div class="preview-grid">
+            <div class="preview-lead" style="border-right:1px solid var(--border);padding-right:20px;">
+              <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#e94560;">Economics</span>
+              <h3>The Silent Resurgence of Localized Manufacturing</h3>
+              <p>AI-driven logistics and micro-factories are reversing the globalization trends of the last 40 years. Our analysis shows a 12% uptick in regional hubs...</p>
+              <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
+                <span class="ai-badge">AI Insight</span>
+                <span class="read-time">4 min read</span>
+              </div>
+            </div>
+            <div class="preview-mid" style="border-right:1px solid var(--border);padding-right:20px;">
+              <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#e94560;">Technology</span>
+              <h4>Post-Silicon Ethics</h4>
+              <p>Why the next decade of computing isn't about speed, but biological alignment.</p>
+              <hr>
+              <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#e94560;">Culture</span>
+              <h4>The Digital Sabbatical</h4>
+              <p>How high-performers are reclaiming focus through analog news streams.</p>
+            </div>
+            <div>
+              <div class="topic-box">
+                <h4>Personalized topics for you</h4>
+                <div class="topic-item"><i class="ti ti-circle-check" aria-hidden="true"></i> Quantum Theory</div>
+                <div class="topic-item"><i class="ti ti-circle-check" aria-hidden="true"></i> Urban Planning</div>
+                <div class="topic-item"><i class="ti ti-circle-check" aria-hidden="true"></i> Macro Trends</div>
+                <div class="topic-item"><i class="ti ti-circle-check" aria-hidden="true"></i> Stoic Philosophy</div>
+                <button class="topic-edit-btn" onclick="navigate('preferences')">Edit My Beats</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-header" style="margin-top:0;border-top:1px solid var(--border);">
+          <div>
+            <div class="dash-eyebrow">Today's Briefing</div>
+            <div class="dash-h1">Intelligence Over Noise.</div>
+          </div>
+          <div class="stat-pills">
+            <div class="stat-pill"><span class="stat-label">Read This Week</span><span class="stat-val">12</span></div>
+            <div class="stat-pill"><span class="stat-label">Total Editions</span><span class="stat-val">142</span></div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div>
+            <div class="news-card">
+              <div class="news-img">
+                <div class="news-img-inner">
+                  <i class="ti ti-news" aria-hidden="true"></i>
+                  <p>Front Page Preview</p>
+                </div>
+              </div>
+              <div class="news-content">
+                <div class="news-meta">
+                  <span class="news-badge">AI Insight</span>
+                  <span class="news-date">June 10, 2026</span>
+                </div>
+                <div class="news-h2">The Geopolitics of Silicon: Scarcity and Strategy in the AI Age</div>
+                <p class="news-excerpt">Our latest edition dives deep into the shifting landscape of global semiconductor production and how decentralized AI models are disrupting traditional trade routes.</p>
+                <div class="news-actions">
+                  <button class="btn-read" onclick="navigate('newspaper')"><i class="ti ti-external-link" aria-hidden="true"></i> Read Online</button>
+                  <button class="btn-pdf"><i class="ti ti-download" aria-hidden="true"></i> Download PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="archive-panel">
+              <div class="archive-header">
+                <div class="archive-title">Recent Archive</div>
+                <span class="view-all" onclick="navigate('library')">View All</span>
+              </div>
+              <div class="archive-item" onclick="navigate('library')">
+                <div class="archive-thumb"><i class="ti ti-news" aria-hidden="true"></i></div>
+                <div>
+                  <div class="archive-date">June 9, 2026</div>
+                  <div class="archive-headline">The Longevity Economy: Redefining Global Growth</div>
+                </div>
+              </div>
+              <div class="archive-item" onclick="navigate('library')">
+                <div class="archive-thumb"><i class="ti ti-news" aria-hidden="true"></i></div>
+                <div>
+                  <div class="archive-date">June 8, 2026</div>
+                  <div class="archive-headline">Post-Quantum Cryptography: A Necessary Shift</div>
+                </div>
+              </div>
+              <div class="archive-item" onclick="navigate('library')">
+                <div class="archive-thumb"><i class="ti ti-news" aria-hidden="true"></i></div>
+                <div>
+                  <div class="archive-date">June 7, 2026</div>
+                  <div class="archive-headline">Climate Dynamics and Autonomous Systems</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-row">
+          <div class="bento-card">
+            <i class="ti ti-chart-bar bento-icon" aria-hidden="true"></i>
+            <div class="bento-title">Topic Focus</div>
+            <p class="bento-body">Your reading history suggests a preference for <strong>Macro-Economics</strong> and <strong>Neurotech</strong>.</p>
+          </div>
+          <div class="bento-card accent">
+            <i class="ti ti-bolt bento-icon" aria-hidden="true"></i>
+            <div class="bento-title">Instant Digest</div>
+            <p class="bento-body">Synthesize the last 24 hours into a 3-minute read based on your preferences.</p>
+            <button class="synth-btn">Synthesize Now</button>
+          </div>
+          <div class="bento-card">
+            <i class="ti ti-user bento-icon" aria-hidden="true"></i>
+            <div class="bento-title">Account Profile</div>
+            <p class="bento-body">Pro Subscription active until June 2027. You have 3 pending generated editions.</p>
+            <span class="manage-link">Manage Account</span>
+          </div>
+        </div>
+
+        <div class="cta-section">
+          <h2>Stop Browsing. Start Reading.</h2>
+          <div class="cta-btns">
+            <button class="cta-primary">Start Your 7-Day Free Trial</button>
+            <button class="cta-secondary" onclick="navigate('newspaper')">View Sample Edition</button>
+          </div>
+          <p class="cta-note">No credit card required for trial. Cancel anytime.</p>
+        </div>
+        <div class="footer">
+          <div class="footer-brand">The AI Gazette</div>
+          <div class="footer-links">
+            <span class="footer-link">Terms of Service</span>
+            <span class="footer-link">Privacy Policy</span>
+            <span class="footer-link">Editorial Guidelines</span>
+            <span class="footer-link">Contact</span>
+          </div>
+          <p class="footer-quote">"Informed. Precise. Intellectual. The dawn of a new era in journalistic excellence."</p>
+          <div class="footer-copy">© 2026 AI Gazette. All rights reserved.</div>
+        </div>
+      </div>
+
+      <!-- PREFERENCES -->
+      <div class="page" id="page-preferences">
+        <div class="pref-header">
+          <div class="pref-tag"><i class="ti ti-sparkles" aria-hidden="true"></i> AI Customization Engine</div>
+          <h1 class="pref-h1">Curation Preferences</h1>
+          <p class="pref-sub">Tailor your intellectual experience. Our AI models prioritize your selections to build a daily broadsheet that reflects your specific interests.</p>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-label">
+            <span class="progress-step" id="step-label-text">Step 1: Topic Selection</span>
+            <span class="progress-pct" id="step-pct">33%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:33%;"></div></div>
+        </div>
+        <div class="pref-body">
+          <div class="pref-step active" id="pstep-1">
+            <div class="topic-grid">
+              <div class="topic-card selected" onclick="toggleTopic(this)">
+                <i class="ti ti-cpu big-icon" aria-hidden="true"></i>
+                <div class="topic-name">Technology</div>
+                <p class="topic-desc">AI, silicon, venture capital, and digital ethics.</p>
+                <i class="ti ti-circle-check check-badge" aria-hidden="true"></i>
+              </div>
+              <div class="topic-card" onclick="toggleTopic(this)">
+                <i class="ti ti-building-bank big-icon" aria-hidden="true"></i>
+                <div class="topic-name">Business</div>
+                <p class="topic-desc">Global markets, trade policy, and industrial shifts.</p>
+                <i class="ti ti-circle-check check-badge" aria-hidden="true"></i>
+              </div>
+              <div class="topic-card selected" onclick="toggleTopic(this)">
+                <i class="ti ti-gavel big-icon" aria-hidden="true"></i>
+                <div class="topic-name">Politics</div>
+                <p class="topic-desc">Governance, geopolitics, and legislative analysis.</p>
+                <i class="ti ti-circle-check check-badge" aria-hidden="true"></i>
+              </div>
+              <div class="topic-card" onclick="toggleTopic(this)">
+                <i class="ti ti-ball-baseball big-icon" aria-hidden="true"></i>
+                <div class="topic-name">Sports</div>
+                <p class="topic-desc">Cricket, football, and athletic performance science.</p>
+                <i class="ti ti-circle-check check-badge" aria-hidden="true"></i>
+              </div>
+              <div class="topic-card" onclick="toggleTopic(this)">
+                <i class="ti ti-book big-icon" aria-hidden="true"></i>
+                <div class="topic-name">Culture</div>
+                <p class="topic-desc">Literature, philosophy, and the arts.</p>
+                <i class="ti ti-circle-check check-badge" aria-hidden="true"></i>
+              </div>
+              <div class="topic-card selected" onclick="toggleTopic(this)">
+                <i class="ti ti-flask big-icon" aria-hidden="true"></i>
+                <div class="topic-name">Science</div>
+                <p class="topic-desc">Deep space, climate, and biotechnology.</p>
+                <i class="ti ti-circle-check check-badge" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="pref-step" id="pstep-2">
+            <div class="geo-options">
+              <p class="box-label">Geographic Relevance</p>
+              <div class="geo-item">
+                <div class="geo-left"><i class="ti ti-map-pin" aria-hidden="true"></i><div><div class="geo-title">Local: Madurai & Tamil Nadu</div><div class="geo-sub">Hyper-local regional coverage</div></div></div>
+                <input type="checkbox" />
+              </div>
+              <div class="geo-item">
+                <div class="geo-left"><i class="ti ti-flag" aria-hidden="true"></i><div><div class="geo-title">National: India</div><div class="geo-sub">Pan-Indian political and economic updates</div></div></div>
+                <input type="checkbox" checked />
+              </div>
+              <div class="geo-item">
+                <div class="geo-left"><i class="ti ti-world" aria-hidden="true"></i><div><div class="geo-title">International</div><div class="geo-sub">Global perspectives and major world events</div></div></div>
+                <input type="checkbox" checked />
+              </div>
+              <div class="map-placeholder">
+                <div class="map-badge"><div class="pulse"></div>Active Geospatial Layer</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pref-step" id="pstep-3">
+            <div class="delivery-grid">
+              <div class="lang-box">
+                <div class="box-label">Edition Language</div>
+                <div class="lang-toggle">
+                  <button class="lang-btn active" onclick="setLang(this)">English</button>
+                  <button class="lang-btn" onclick="setLang(this)">தமிழ் (Tamil)</button>
+                </div>
+                <p style="font-size:11px;color:var(--muted);font-style:italic;margin-top:10px;line-height:1.6;">Our AI performs real-time semantic translation to maintain intellectual nuance.</p>
+              </div>
+              <div class="freq-box">
+                <div class="box-label">Digest Frequency</div>
+                <select class="freq-select">
+                  <option>Daily Briefing (07:00 IST)</option>
+                  <option>Weekly Review (Saturday morning)</option>
+                  <option>Real-time AI Alerts</option>
+                </select>
+              </div>
+            </div>
+            <div class="email-banner">
+              <div class="email-banner-left">
+                <i class="ti ti-mail" aria-hidden="true"></i>
+                <div>
+                  <div class="email-title">Direct Inbox Delivery</div>
+                  <div class="email-sub">Receive a curated PDF broadsheet every morning.</div>
+                </div>
+              </div>
+              <div class="toggle"><div class="toggle-thumb"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="pref-nav">
+          <button class="btn-prev" id="pref-prev" onclick="prefNav(-1)" style="visibility:hidden;">Previous</button>
+          <div style="flex:1;"></div>
+          <button class="btn-next" id="pref-next" onclick="prefNav(1)">Next Step <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+          <button class="btn-save" id="pref-save" onclick="savePref()">Save Preferences <i class="ti ti-device-floppy" aria-hidden="true"></i></button>
+        </div>
+      </div>
+
+      <!-- NEWSPAPER PAGE -->
+      <div class="page" id="page-newspaper">
+        <div class="newspaper-wrap">
+          <div class="masthead-top">
+            <span class="mast-meta">Vol. LXIV … No. 56,432</span>
+            <span class="mast-meta">New York, Wednesday, June 10, 2026</span>
+            <span class="mast-meta">Weather: Bright, 72°F</span>
+          </div>
+          <div class="masthead-brand">The AI Gazette</div>
+          <div class="masthead-motto">
+            <span>"Informed. Precise. Intellectual."</span>
+            <span>Price: Two Intelligence Credits</span>
+          </div>
+
+          <div class="np-grid">
+            <article>
+              <span class="np-section">Lead Editorial</span>
+              <h2 class="np-lead-h">The Silicon Renaissance: How Neural Architecture Redefined the Human Archive</h2>
+              <div class="np-byline">
+                <span>By Arthur V. Sterling</span>
+                <span>·</span>
+                <span>Senior Analytical Correspondent</span>
+              </div>
+              <div class="np-lead-img"><i class="ti ti-building-arch" aria-hidden="true"></i></div>
+              <p class="np-img-cap">Fig 1.1: The Central Intelligence Hub at the Neo-Oxford Digital Repository. Photo by Elena Vance.</p>
+              <p class="dropcap-p">In the quiet corridors of the newly minted Neo-Oxford Digital Repository, a quiet revolution is taking place. It is not one of gears and steam, nor even of simple silicon circuits, but of a profound structural shift in how humanity perceives its own history. The archive has breathed its last breath of physical air and inhaled the sterile atmosphere of the quantum processing unit.
+
+Leading architectural theorists suggest that we are no longer building structures to house books, but rather building "knowledge cathedrals" designed specifically for non-biological observation. The machine perceives patterns across millennia in a single clock cycle. Our task is no longer to categorize, but to facilitate the machine's discovery of things we missed.
+
+This shift has led to the emergence of the AI Insight — a cognitive leap where the machine identifies a historical trend previously invisible to human sociologists. The precision with which these entities forecast societal shifts has reached a staggering ninety-eight percent accuracy rate.</p>
+              <div class="ai-insight">
+                <i class="ti ti-bolt" aria-hidden="true"></i>
+                <div>
+                  <div class="ai-insight-label">AI Gazette Synthesis</div>
+                  <div class="ai-insight-text">"The convergence of human historiography and machine learning suggests a future where history is not just recorded, but continuously simulated to prevent systemic collapse."</div>
+                </div>
+              </div>
+            </article>
+
+            <aside class="np-sidebar">
+              <article>
+                <div class="np-sec-label">Markets & Ethics</div>
+                <div class="np-sec-img"><i class="ti ti-chart-line" aria-hidden="true"></i></div>
+                <div class="np-sec-h">The Rise of Synthetic Capital: Algorithmic Trusts Outperform Human Hedge Funds</div>
+                <p class="np-sec-body">New data suggests that trusts managed by large language models have surpassed traditional human-led investments by 14% this quarter, raising questions about fiduciary duty.</p>
+              </article>
+              <article>
+                <div class="np-sec-label">Technoculture</div>
+                <div class="np-sec-h">The Last Human Painter? A Profile of the Analog Resistance</div>
+                <p class="np-sec-body">In a studio in rural Vermont, one artist still uses real pigments and brushes, refusing to leverage generative tools. "There is a dignity in the error," she says.</p>
+              </article>
+              <div class="curate-box">
+                <div class="curate-title">Curate Your View</div>
+                <p class="curate-sub">Adjust the gazette's bias and focus parameters.</p>
+                <div class="slider-row">
+                  <div class="slider-labels"><span>Technical Density</span><span>High</span></div>
+                  <input type="range" min="0" max="100" value="75" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-labels"><span>Optimism Bias</span><span>Neutral</span></div>
+                  <input type="range" min="0" max="100" value="50" />
+                </div>
+                <button style="width:100%;margin-top:12px;border:2px solid var(--navy);background:none;color:var(--navy);padding:9px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Update Edition</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="np-page-nav">
+          <button class="page-nav-btn"><i class="ti ti-arrow-left" aria-hidden="true"></i> Previous: World News</button>
+          <span class="page-indicator">Page 1 of 24</span>
+          <div class="page-actions">
+            <button class="page-action-btn"><i class="ti ti-zoom-in" aria-hidden="true"></i></button>
+            <button class="page-action-btn"><i class="ti ti-share" aria-hidden="true"></i></button>
+            <button class="page-action-btn"><i class="ti ti-bookmark" aria-hidden="true"></i></button>
+          </div>
+          <button class="page-nav-btn">Next: Opinion <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+
+      <!-- LIBRARY -->
+      <div class="page" id="page-library">
+        <div class="lib-header">
+          <div>
+            <div class="lib-eyebrow">Retrospective</div>
+            <div class="lib-h1">Edition Library</div>
+          </div>
+          <div class="lib-controls">
+            <div class="search-wrap">
+              <i class="ti ti-search" aria-hidden="true"></i>
+              <input class="lib-search" type="text" placeholder="Search archive..." />
+            </div>
+            <select class="lib-select">
+              <option>Last 30 Days</option>
+              <option>Last 6 Months</option>
+              <option>Year 2026</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="lib-grid">
+          <article class="lib-card">
+            <div class="lib-cover" onclick="navigate('newspaper')">
+              <i class="ti ti-news" aria-hidden="true"></i>
+              <div class="lib-cover-overlay"><span class="lib-overlay-btn">Preview Edition</span></div>
+            </div>
+            <div class="lib-info">
+              <div class="lib-date">June 12, 2026</div>
+              <div class="lib-title">The Silicon Renaissance</div>
+              <div class="lib-tags">
+                <span class="lib-tag primary">Tech</span>
+                <span class="lib-tag secondary">Economy</span>
+                <span class="lib-tag secondary">Global</span>
+              </div>
+              <div class="lib-actions">
+                <button class="lib-read-btn" onclick="navigate('newspaper')">Read Online</button>
+                <button class="lib-pdf-btn"><i class="ti ti-download" aria-hidden="true"></i> PDF</button>
+              </div>
+            </div>
+          </article>
+          <article class="lib-card">
+            <div class="lib-cover" style="background:linear-gradient(135deg,#0f1b38,#1a2a4a);" onclick="navigate('newspaper')">
+              <i class="ti ti-atom" aria-hidden="true" style="font-size:56px;color:#bbc5eb;"></i>
+              <div class="lib-cover-overlay"><span class="lib-overlay-btn">Preview Edition</span></div>
+            </div>
+            <div class="lib-info">
+              <div class="lib-date">June 11, 2026</div>
+              <div class="lib-title">Quantum Geopolitics</div>
+              <div class="lib-tags">
+                <span class="lib-tag primary">Politics</span>
+                <span class="lib-tag secondary">Science</span>
+              </div>
+              <div class="lib-actions">
+                <button class="lib-read-btn">Read Online</button>
+                <button class="lib-pdf-btn"><i class="ti ti-download" aria-hidden="true"></i> PDF</button>
+              </div>
+            </div>
+          </article>
+          <article class="lib-card">
+            <div class="lib-cover" style="background:linear-gradient(135deg,#1a2e1a,#2a4a2a);" onclick="navigate('newspaper')">
+              <i class="ti ti-leaf" aria-hidden="true" style="font-size:56px;color:#9fe1cb;"></i>
+              <div class="lib-cover-overlay"><span class="lib-overlay-btn">Preview Edition</span></div>
+            </div>
+            <div class="lib-info">
+              <div class="lib-date">June 10, 2026</div>
+              <div class="lib-title">The Green Grid</div>
+              <div class="lib-tags">
+                <span class="lib-tag primary">Energy</span>
+                <span class="lib-tag secondary">Markets</span>
+              </div>
+              <div class="lib-actions">
+                <button class="lib-read-btn">Read Online</button>
+                <button class="lib-pdf-btn"><i class="ti ti-download" aria-hidden="true"></i> PDF</button>
+              </div>
+            </div>
+          </article>
+          <article class="lib-card">
+            <div class="lib-cover" style="background:linear-gradient(135deg,#2a1a1a,#4a1a1a);" onclick="navigate('newspaper')">
+              <i class="ti ti-lock" aria-hidden="true" style="font-size:56px;color:#ffb2b7;"></i>
+              <div class="lib-cover-overlay"><span class="lib-overlay-btn">Preview Edition</span></div>
+            </div>
+            <div class="lib-info">
+              <div class="lib-date">June 9, 2026</div>
+              <div class="lib-title">Encryption Ethics</div>
+              <div class="lib-tags">
+                <span class="lib-tag primary">Security</span>
+                <span class="lib-tag secondary">Ethics</span>
+              </div>
+              <div class="lib-actions">
+                <button class="lib-read-btn">Read Online</button>
+                <button class="lib-pdf-btn"><i class="ti ti-download" aria-hidden="true"></i> PDF</button>
+              </div>
+            </div>
+          </article>
+          <article class="lib-card">
+            <div class="lib-cover" style="background:linear-gradient(135deg,#1a1a2e,#3f3d52);">
+              <i class="ti ti-chart-candlestick" aria-hidden="true" style="font-size:56px;color:#c6c4df;"></i>
+              <div class="lib-cover-overlay"><span class="lib-overlay-btn">Preview Edition</span></div>
+            </div>
+            <div class="lib-info">
+              <div class="lib-date">June 8, 2026</div>
+              <div class="lib-title">DeFi Demystified</div>
+              <div class="lib-tags">
+                <span class="lib-tag primary">Finance</span>
+                <span class="lib-tag secondary">Web3</span>
+              </div>
+              <div class="lib-actions">
+                <button class="lib-read-btn">Read Online</button>
+                <button class="lib-pdf-btn"><i class="ti ti-download" aria-hidden="true"></i> PDF</button>
+              </div>
+            </div>
+          </article>
+          <article class="lib-card">
+            <div class="lib-cover" style="background:linear-gradient(135deg,#1a2a1a,#2a3a2a);">
+              <i class="ti ti-dna" aria-hidden="true" style="font-size:56px;color:#9fe1cb;"></i>
+              <div class="lib-cover-overlay"><span class="lib-overlay-btn">Preview Edition</span></div>
+            </div>
+            <div class="lib-info">
+              <div class="lib-date">June 7, 2026</div>
+              <div class="lib-title">Neural Architecture</div>
+              <div class="lib-tags">
+                <span class="lib-tag primary">AI</span>
+                <span class="lib-tag secondary">Design</span>
+              </div>
+              <div class="lib-actions">
+                <button class="lib-read-btn">Read Online</button>
+                <button class="lib-pdf-btn"><i class="ti ti-download" aria-hidden="true"></i> PDF</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="lib-pagination">
+          <button class="lib-page-nav"><i class="ti ti-arrow-left" aria-hidden="true"></i> Previous</button>
+          <div class="page-nums">
+            <button class="page-num active">1</button>
+            <button class="page-num">2</button>
+            <button class="page-num">3</button>
+            <span style="font-size:12px;color:var(--muted);padding:0 4px;">…</span>
+            <button class="page-num">12</button>
+          </div>
+          <button class="lib-page-nav">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.6.0/dist/tabler-icons.min.js"></script>
+<script>
+let prefStep = 1;
+const prefSteps = 3;
+const stepLabels = ['Step 1: Topic Selection','Step 2: Location & Relevance','Step 3: Delivery & Language'];
+const stepPcts = ['33%','66%','100%'];
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.page === page);
+  });
+  document.querySelectorAll('.sidebar-item').forEach(i => {
+    i.classList.toggle('active', i.dataset.page === page);
+  });
+}
+
+document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => navigate(l.dataset.page)));
+document.querySelectorAll('.sidebar-item[data-page]').forEach(i => i.addEventListener('click', () => navigate(i.dataset.page)));
+
+function toggleTopic(el) { el.classList.toggle('selected'); }
+
+function prefNav(dir) {
+  prefStep = Math.max(1, Math.min(prefSteps, prefStep + dir));
+  document.querySelectorAll('.pref-step').forEach((s, i) => s.classList.toggle('active', i + 1 === prefStep));
+  document.getElementById('step-label-text').textContent = stepLabels[prefStep - 1];
+  document.getElementById('step-pct').textContent = stepPcts[prefStep - 1];
+  document.getElementById('prog-fill').style.width = stepPcts[prefStep - 1];
+  document.getElementById('pref-prev').style.visibility = prefStep > 1 ? 'visible' : 'hidden';
+  document.getElementById('pref-next').style.display = prefStep < prefSteps ? 'flex' : 'none';
+  document.getElementById('pref-save').style.display = prefStep === prefSteps ? 'flex' : 'none';
+}
+
+function savePref() {
+  const btn = document.getElementById('pref-save');
+  btn.textContent = 'Saving...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = '<i class="ti ti-check"></i> Preferences Saved';
+    btn.style.background = '#2a7a2a';
+    setTimeout(() => navigate('dashboard'), 1200);
+  }, 1200);
+}
+
+function setLang(btn) {
+  btn.closest('.lang-toggle').querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
